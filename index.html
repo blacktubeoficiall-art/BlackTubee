@@ -1,0 +1,1622 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlackTube</title>
+
+<style>
+:root {
+  --bg:#0f0f0f;
+  --panel:#181818;
+  --hover:#272727;
+  --line:#303030;
+  --text:#f1f1f1;
+  --muted:#aaa;
+  --accent:#fff;
+  --blue:#159cf0;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+button,input,textarea,select {font:inherit}
+button {cursor:pointer;color:inherit}
+
+.topbar {
+  height:64px;
+  position:fixed;
+  z-index:20;
+  top:0;left:0;right:0;
+  background:#0f0f0f;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  border-bottom:1px solid #222;
+  gap:20px;
+}
+
+.left-top,.right-top,.searchbar {
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:21px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+
+.logo-symbol {
+  width:33px;
+  height:24px;
+  border-radius:7px;
+  background:#fff;
+  display:grid;
+  place-items:center;
+}
+
+.logo-symbol svg {
+  width:17px;
+  height:17px;
+  fill:#111;
+}
+
+.icon-btn {
+  border:0;
+  background:transparent;
+  border-radius:50%;
+  width:40px;height:40px;
+  display:grid;
+  place-items:center;
+  font-size:21px;
+}
+
+.icon-btn:hover,.round:hover {background:var(--hover)}
+
+.searchbar {
+  flex:1;
+  max-width:650px;
+  gap:0;
+  margin:auto;
+}
+
+.searchbar input {
+  height:42px;
+  flex:1;
+  min-width:0;
+  background:#121212;
+  border:1px solid #333;
+  color:white;
+  border-radius:24px 0 0 24px;
+  padding:0 18px;
+  outline:none;
+}
+
+.searchbar input:focus {border-color:#555}
+
+.search-button {
+  height:42px;
+  width:62px;
+  border:1px solid #333;
+  border-left:0;
+  border-radius:0 24px 24px 0;
+  background:#222;
+  font-size:19px;
+}
+
+.round {
+  width:40px;height:40px;
+  border:0;
+  border-radius:50%;
+  background:#222;
+  font-size:19px;
+}
+
+.create-btn {
+  background:#222;
+  border:0;
+  padding:11px 17px;
+  border-radius:25px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+
+.create-btn:hover {background:#383838}
+
+.user-circle {
+  width:38px;height:38px;
+  border-radius:50%;
+  background:#d92332;
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+  overflow:hidden;
+  flex-shrink:0;
+}
+
+.user-circle img {
+  width:100%;height:100%;
+  object-fit:cover;
+}
+
+.sidebar {
+  position:fixed;
+  top:64px;
+  bottom:0;
+  left:0;
+  width:240px;
+  overflow-y:auto;
+  padding:12px 12px 30px;
+  background:var(--bg);
+  z-index:10;
+}
+
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:22px;
+  width:100%;
+  height:46px;
+  border:0;
+  border-radius:10px;
+  padding:0 13px;
+  background:transparent;
+  text-align:left;
+  font-weight:600;
+  font-size:14px;
+}
+
+.nav-item:hover,.nav-item.active {background:#272727}
+.nav-icon {font-size:21px;width:20px;text-align:center}
+.nav-divider {border:0;border-top:1px solid #333;margin:14px 0}
+.sidebar-title {font-weight:bold;padding:10px 12px;font-size:14px}
+.sidebar-info {font-size:12px;color:#999;line-height:1.6;padding:12px}
+
+.main {
+  margin-left:240px;
+  padding:88px 28px 40px;
+  min-height:100vh;
+}
+
+.categories {
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding:0 0 24px;
+  scrollbar-width:none;
+}
+
+.category {
+  background:#272727;
+  border:0;
+  border-radius:9px;
+  padding:10px 17px;
+  font-size:13px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+
+.category.active {background:#fff;color:#111}
+.category:hover {background:#444}
+.category.active:hover {background:#ddd}
+
+.video-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:34px 16px;
+}
+
+.video-card {min-width:0;cursor:pointer}
+
+.thumbnail {
+  width:100%;
+  aspect-ratio:16/9;
+  border-radius:12px;
+  overflow:hidden;
+  background:#252525;
+  position:relative;
+}
+
+.thumbnail img,.thumbnail video {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:none!important;
+}
+
+.duration {
+  position:absolute;
+  bottom:7px;right:7px;
+  padding:4px 6px;
+  border-radius:4px;
+  background:#000d;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.video-details {
+  display:flex;
+  gap:12px;
+  padding-top:11px;
+}
+
+.channel-avatar {
+  width:38px;height:38px;
+  border-radius:50%;
+  flex-shrink:0;
+  background:#444;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+}
+
+.channel-avatar img {
+  width:100%;height:100%;
+  object-fit:cover;
+}
+
+.video-title {
+  font-size:15px;
+  line-height:1.4;
+  font-weight:bold;
+  margin-bottom:6px;
+  overflow-wrap:anywhere;
+}
+
+.video-meta {
+  color:#aaa;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.verified {
+  display:inline-block;
+  width:17px;
+  height:17px;
+  vertical-align:middle;
+  object-fit:contain;
+  margin-left:3px;
+}
+
+.empty {
+  grid-column:1/-1;
+  padding:65px 10px;
+  text-align:center;
+  color:#aaa;
+  border:0;
+  background:transparent;
+}
+
+.empty strong {
+  display:block;
+  color:white;
+  font-size:17px;
+  margin-bottom:10px;
+}
+
+/* MODALES */
+
+.modal-bg {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000b;
+  z-index:100;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal-bg.show {display:flex}
+
+.modal {
+  width:100%;
+  max-width:620px;
+  max-height:90vh;
+  overflow-y:auto;
+  background:#181818;
+  border:1px solid #333;
+  border-radius:17px;
+  padding:23px;
+}
+
+.modal-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:22px;
+  font-size:19px;
+  font-weight:bold;
+}
+
+.close {
+  border:0;
+  background:transparent;
+  font-size:25px;
+}
+
+.upload-area {
+  background:#242424;
+  border:1px dashed #444;
+  border-radius:15px;
+  min-height:240px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:15px;
+  text-align:center;
+  padding:20px;
+}
+
+.upload-icon {font-size:48px}
+
+.red-button {
+  background:#ed2734;
+  color:white;
+  border:0;
+  padding:12px 22px;
+  border-radius:25px;
+  font-weight:bold;
+}
+
+.field {
+  margin:15px 0;
+}
+
+.field label {
+  display:block;
+  margin-bottom:8px;
+  font-size:14px;
+  font-weight:bold;
+}
+
+.field input,.field textarea,.field select {
+  width:100%;
+  background:#101010;
+  color:white;
+  border:1px solid #444;
+  border-radius:9px;
+  padding:12px;
+  outline:none;
+}
+
+.field textarea {min-height:90px;resize:vertical}
+
+.primary-button {
+  width:100%;
+  background:white;
+  color:#111;
+  border:0;
+  border-radius:25px;
+  padding:13px;
+  font-weight:bold;
+  margin-top:12px;
+}
+
+.preview {
+  max-width:100%;
+  max-height:180px;
+  border-radius:9px;
+  display:none;
+  margin:12px auto;
+}
+
+/* PERFIL */
+
+.profile-banner {
+  width:100%;
+  height:190px;
+  border-radius:12px;
+  object-fit:cover;
+  background:#272727;
+}
+
+.profile-head {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding:0 25px;
+  margin-top:-42px;
+  position:relative;
+  flex-wrap:wrap;
+}
+
+.profile-avatar {
+  width:105px;height:105px;
+  border-radius:50%;
+  border:4px solid #0f0f0f;
+  object-fit:cover;
+  background:#333;
+}
+
+.profile-info {flex:1;min-width:180px}
+.profile-name {font-size:25px;font-weight:bold;margin-bottom:8px}
+.profile-description {color:#aaa;font-size:14px;margin-top:9px}
+
+.profile-actions {display:flex;gap:10px;flex-wrap:wrap}
+
+.white-button {
+  background:#fff;color:#111;
+  border:0;border-radius:24px;
+  padding:12px 20px;font-weight:bold;
+}
+
+.dark-button {
+  background:#272727;color:white;
+  border:0;border-radius:24px;
+  padding:12px 20px;font-weight:bold;
+}
+
+.profile-tabs {
+  display:flex;gap:30px;
+  padding:25px 0 15px;
+  border-bottom:1px solid #333;
+  margin-bottom:20px;
+  font-size:14px;
+  font-weight:bold;
+}
+
+/* REPRODUCTOR */
+
+.watch-layout {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(250px,1fr);
+  gap:22px;
+}
+
+.player {
+  width:100%;
+  aspect-ratio:16/9;
+  background:#000;
+  border-radius:13px;
+  overflow:hidden;
+}
+
+.player video {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+.watch-title {
+  font-size:21px;
+  font-weight:bold;
+  margin:17px 0;
+}
+
+.watch-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+
+.action-button {
+  background:#272727;
+  border:0;
+  border-radius:24px;
+  padding:10px 16px;
+}
+
+.description-box {
+  background:#222;
+  border-radius:12px;
+  padding:15px;
+  font-size:14px;
+  line-height:1.5;
+  margin-top:15px;
+}
+
+.admin-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #333;
+  padding:13px 0;
+  gap:12px;
+}
+
+.admin-row input {
+  width:90px;
+  background:#101010;
+  border:1px solid #444;
+  color:white;
+  padding:8px;
+  border-radius:7px;
+}
+
+.toast {
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#333;
+  color:white;
+  padding:13px 20px;
+  border-radius:25px;
+  z-index:200;
+  display:none;
+}
+
+@media(max-width:1100px) {
+  .video-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sidebar {width:210px}
+  .main {margin-left:210px}
+}
+
+@media(max-width:700px) {
+  .topbar {padding:0 10px;gap:7px}
+  .logo {font-size:17px}
+  .searchbar {max-width:none}
+  .searchbar input {width:60px;padding:0 10px}
+  .searchbar .search-button {width:40px}
+  .sidebar {width:68px;padding:10px 7px}
+  .nav-item {justify-content:center;padding:0}
+  .nav-item span:last-child,.sidebar-title,.sidebar-info,.sidebar .nav-divider:nth-of-type(n+2) {display:none}
+  .nav-icon {font-size:22px}
+  .main {margin-left:68px;padding:85px 12px 30px}
+  .video-grid {grid-template-columns:1fr}
+  .right-top {gap:3px}
+  .right-top .hide-mobile {display:none}
+  .watch-layout {grid-template-columns:1fr}
+  .profile-head {padding:0 8px}
+  .profile-avatar {width:80px;height:80px}
+  .profile-banner {height:130px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="left-top">
+    <button class="icon-btn" onclick="toggleSidebar()">☰</button>
+
+    <div class="logo">
+      <div class="logo-symbol">
+        <svg viewBox="0 0 24 24">
+          <path d="M14 1 4 14h6l-1 9 11-14h-7z"/>
+        </svg>
+      </div>
+      <span>BlackTube</span>
+    </div>
+  </div>
+
+  <div class="searchbar">
+    <input id="searchInput" placeholder="Buscar" oninput="searchVideos()">
+    <button class="search-button" onclick="searchVideos()">⌕</button>
+  </div>
+
+  <div class="right-top">
+    <button class="create-btn" onclick="openUpload()">＋ Crear</button>
+    <button class="round hide-mobile" title="Directos" onclick="navigate('directos')">◉</button>
+    <button class="round hide-mobile" title="Suscripciones" onclick="navigate('suscripciones')">♟</button>
+    <button class="icon-btn hide-mobile" title="Administración" onclick="openAdmin()">⚙</button>
+    <button class="user-circle" id="topAvatar" onclick="openMyProfile()">N</button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+
+  <button class="nav-item active" onclick="navigate('inicio')">
+    <span class="nav-icon">⌂</span><span>Inicio</span>
+  </button>
+
+  <button class="nav-item" onclick="navigate('shorts')">
+    <span class="nav-icon">ϟ</span><span>Shorts</span>
+  </button>
+
+  <button class="nav-item" onclick="navigate('suscripciones')">
+    <span class="nav-icon">♟</span><span>Suscripciones</span>
+  </button>
+
+  <button class="nav-item" onclick="navigate('directos')">
+    <span class="nav-icon">◉</span><span>Directos</span>
+  </button>
+
+  <hr class="nav-divider">
+
+  <button class="nav-item" onclick="navigate('estudio')">
+    <span class="nav-icon">☁</span><span>Estudio</span>
+  </button>
+
+  <button class="nav-item" onclick="navigate('buscar')">
+    <span class="nav-icon">⌕</span><span>Buscar</span>
+  </button>
+
+  <button class="nav-item" onclick="openAdmin()">
+    <span class="nav-icon">⚙</span><span>Administración</span>
+  </button>
+
+  <hr class="nav-divider">
+
+  <div class="sidebar-title">Suscripciones</div>
+  <div id="subscriptionList">
+    <div class="sidebar-info">Todavía no tienes suscripciones.</div>
+  </div>
+
+  <hr class="nav-divider">
+
+  <div class="sidebar-title">Sobre BlackTube</div>
+  <div class="sidebar-info">
+    Video sin distracciones: fondo negro, contenido claro.
+    Crea tu canal y comparte tus videos.
+  </div>
+
+</aside>
+
+<main class="main" id="main">
+
+  <div id="categories" class="categories">
+    <button class="category active" onclick="setCategory('Todo',this)">Todo</button>
+    <button class="category" onclick="setCategory('Tecnología',this)">Tecnología</button>
+    <button class="category" onclick="setCategory('Música',this)">Música</button>
+    <button class="category" onclick="setCategory('Cocina',this)">Cocina</button>
+    <button class="category" onclick="setCategory('Gaming',this)">Gaming</button>
+    <button class="category" onclick="setCategory('Educación',this)">Educación</button>
+    <button class="category" onclick="setCategory('Deportes',this)">Deportes</button>
+    <button class="category" onclick="setCategory('Viajes',this)">Viajes</button>
+    <button class="category" onclick="setCategory('Entretenimiento',this)">Entretenimiento</button>
+  </div>
+
+  <div id="content">
+    <div class="empty">
+      <strong>¡Bienvenido a BlackTube!</strong>
+      Todavía no hay videos. ¡Sé el primero en publicar!
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL DE SUBIDA -->
+
+<div class="modal-bg" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      Subir videos
+      <button class="close" onclick="closeModal('uploadModal')">×</button>
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">⬆</div>
+      <strong>Arrastra y suelta tu video aquí</strong>
+      <span style="color:#aaa;font-size:14px">También puedes elegirlo desde tu dispositivo</span>
+      <button class="red-button" onclick="document.getElementById('videoFile').click()">Seleccionar archivos</button>
+      <input type="file" id="videoFile" accept="video/*" hidden onchange="selectVideo(this)">
+    </div>
+
+    <div id="uploadForm" style="display:none">
+      <div class="field">
+        <label>Título del video</label>
+        <input id="videoTitle" placeholder="Escribe el título">
+      </div>
+
+      <div class="field">
+        <label>Descripción</label>
+        <textarea id="videoDescription" placeholder="Describe tu video"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Categoría</label>
+        <select id="videoCategory">
+          <option>Entretenimiento</option>
+          <option>Gaming</option>
+          <option>Música</option>
+          <option>Tecnología</option>
+          <option>Educación</option>
+          <option>Deportes</option>
+          <option>Cocina</option>
+          <option>Viajes</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Portada personalizada</label>
+        <input type="file" id="thumbnailFile" accept="image/*" onchange="selectThumbnail(this)">
+        <img class="preview" id="thumbnailPreview">
+      </div>
+
+      <button class="primary-button" onclick="publishVideo()">Publicar video</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE PERFIL -->
+
+<div class="modal-bg" id="profileModal">
+  <div class="modal">
+    <div class="modal-header">
+      Editar perfil
+      <button class="close" onclick="closeModal('profileModal')">×</button>
+    </div>
+
+    <div class="field">
+      <label>Nombre del canal</label>
+      <input id="editName">
+    </div>
+
+    <div class="field">
+      <label>Descripción</label>
+      <textarea id="editDescription"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Foto de perfil</label>
+      <input type="file" id="editAvatar" accept="image/*">
+    </div>
+
+    <div class="field">
+      <label>Banner del canal</label>
+      <input type="file" id="editBanner" accept="image/*">
+    </div>
+
+    <button class="primary-button" onclick="saveProfile()">Guardar cambios</button>
+  </div>
+</div>
+
+<!-- MODAL ADMINISTRACION -->
+
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <div class="modal-header">
+      Panel de administración
+      <button class="close" onclick="closeModal('adminModal')">×</button>
+    </div>
+
+    <div id="adminLogin">
+      <p style="color:#aaa">Introduce la contraseña de administrador.</p>
+      <div class="field">
+        <input id="adminPassword" type="password" placeholder="Contraseña">
+      </div>
+      <button class="primary-button" onclick="loginAdmin()">Entrar</button>
+    </div>
+
+    <div id="adminPanel" style="display:none">
+      <h3>Estadísticas de BlackTube</h3>
+      <div id="adminStats"></div>
+
+      <h3 style="margin-top:25px">Administrar videos</h3>
+      <div id="adminVideos"></div>
+
+      <h3 style="margin-top:25px">Administrar canales</h3>
+      <div id="adminUsers"></div>
+
+      <button class="dark-button" style="margin-top:20px" onclick="logoutAdmin()">Cerrar sesión de administrador</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* CONFIGURACIÓN */
+
+const ADMIN_PASSWORD = "Blacktube1102";
+
+let currentUser = {
+  id:"owner",
+  name:"BlackTube",
+  description:"Bienvenido a mi canal de BlackTube.",
+  avatar:"",
+  banner:"",
+  verified:false,
+  subscribers:0
+};
+
+let videos = [];
+let subscriptions = [];
+let currentCategory = "Todo";
+let selectedVideo = null;
+let selectedFile = null;
+let selectedThumbnail = "";
+let adminLogged = false;
+let currentPage = "inicio";
+
+const $ = id => document.getElementById(id);
+
+/* BASE DE DATOS LOCAL */
+
+const DB_NAME = "BlackTubeDatabase";
+let db;
+
+function openDatabase() {
+  return new Promise((resolve,reject)=>{
+    const request = indexedDB.open(DB_NAME,1);
+
+    request.onupgradeneeded = e => {
+      const database = e.target.result;
+      database.createObjectStore("videos",{keyPath:"id"});
+    };
+
+    request.onsuccess = e => {
+      db = e.target.result;
+      resolve(db);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function saveVideoBlob(video) {
+  return new Promise((resolve,reject)=>{
+    if(!db) return reject("Base de datos no disponible");
+    const transaction = db.transaction("videos","readwrite");
+    transaction.objectStore("videos").put(video);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+function getVideoBlob(id) {
+  return new Promise((resolve,reject)=>{
+    const request = db.transaction("videos","readonly")
+      .objectStore("videos").get(id);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function deleteVideoBlob(id) {
+  return new Promise(resolve=>{
+    const transaction = db.transaction("videos","readwrite");
+    transaction.objectStore("videos").delete(id);
+    transaction.oncomplete = resolve;
+  });
+}
+
+/* GUARDAR DATOS */
+
+function saveData() {
+  localStorage.setItem("bt_profile",JSON.stringify(currentUser));
+  localStorage.setItem("bt_videos",JSON.stringify(videos));
+  localStorage.setItem("bt_subscriptions",JSON.stringify(subscriptions));
+}
+
+function loadData() {
+  try {
+    currentUser = JSON.parse(localStorage.getItem("bt_profile")) || currentUser;
+    videos = JSON.parse(localStorage.getItem("bt_videos")) || [];
+    subscriptions = JSON.parse(localStorage.getItem("bt_subscriptions")) || [];
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+/* UTILIDADES */
+
+function toast(message) {
+  const el=$("toast");
+  el.textContent=message;
+  el.style.display="block";
+  setTimeout(()=>el.style.display="none",2600);
+}
+
+function closeModal(id) {
+  $(id).classList.remove("show");
+}
+
+function showModal(id) {
+  $(id).classList.add("show");
+}
+
+function escapeHTML(text) {
+  return String(text??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function verifiedBadge(user) {
+  if(!user.verified) return "";
+  return '<img class="verified" src="verificado logo.png" alt="Verificado" title="Verificado">';
+}
+
+function formatNumber(n) {
+  return Number(n||0).toLocaleString("es-AR");
+}
+
+function formatTime(seconds) {
+  if(!Number.isFinite(seconds)) return "0:00";
+  const m=Math.floor(seconds/60);
+  const s=Math.floor(seconds%60);
+  return m+":"+String(s).padStart(2,"0");
+}
+
+function avatarHTML(user) {
+  if(user.avatar) {
+    return '<img src="'+user.avatar+'" alt="">';
+  }
+  return escapeHTML((user.name||"?")[0].toUpperCase());
+}
+
+function getVideoImage(video) {
+  return video.thumbnail || "";
+}
+
+/* NAVEGACIÓN */
+
+function navigate(page) {
+  currentPage=page;
+  document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+
+  if(page==="inicio") renderHome();
+  if(page==="shorts") renderShorts();
+  if(page==="suscripciones") renderSubscriptions();
+  if(page==="directos") renderDirects();
+  if(page==="estudio") renderStudio();
+  if(page==="buscar") {
+    $("searchInput").focus();
+    renderHome();
+  }
+
+  window.scrollTo(0,0);
+}
+
+function toggleSidebar() {
+  const side=$("sidebar");
+  if(side.style.width==="68px") {
+    side.style.width="240px";
+    $("main").style.marginLeft="240px";
+  } else {
+    side.style.width="68px";
+    $("main").style.marginLeft="68px";
+  }
+}
+
+/* INICIO */
+
+function renderHome() {
+  $("categories").style.display="flex";
+
+  const filtered=videos.filter(v=>{
+    return currentCategory==="Todo" || v.category===currentCategory;
+  });
+
+  renderVideoGrid(filtered);
+}
+
+function renderVideoGrid(list) {
+  $("content").innerHTML="";
+
+  if(!list.length) {
+    $("content").innerHTML=`
+      <div class="empty">
+        <strong>No hay videos todavía</strong>
+        Cuando alguien publique un video, aparecerá aquí.
+      </div>`;
+    return;
+  }
+
+  const grid=document.createElement("div");
+  grid.className="video-grid";
+
+  list.forEach(video=>{
+    const card=document.createElement("article");
+    card.className="video-card";
+
+    const image=video.thumbnail
+      ? `<img src="${video.thumbnail}" alt="Portada">`
+      : `<div style="height:100%;display:grid;place-items:center;font-size:38px">▶</div>`;
+
+    card.innerHTML=`
+      <div class="thumbnail">
+        ${image}
+        <span class="duration">${escapeHTML(video.duration||"Video")}</span>
+      </div>
+      <div class="video-details">
+        <div class="channel-avatar">${avatarHTML(video.owner)}</div>
+        <div>
+          <div class="video-title">${escapeHTML(video.title)}</div>
+          <div class="video-meta">
+            ${escapeHTML(video.owner.name)} ${verifiedBadge(video.owner)}<br>
+            ${formatNumber(video.views)} visualizaciones · ${escapeHTML(video.date)}
+          </div>
+        </div>
+      </div>`;
+
+    card.onclick=()=>openVideo(video.id);
+    grid.appendChild(card);
+  });
+
+  $("content").appendChild(grid);
+}
+
+function setCategory(category,button) {
+  currentCategory=category;
+  document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
+  button.classList.add("active");
+  renderHome();
+}
+
+/* BUSCADOR */
+
+function searchVideos() {
+  const query=$("searchInput").value.toLowerCase().trim();
+  currentPage="buscar";
+  $("categories").style.display="none";
+
+  const result=videos.filter(v=>
+    v.title.toLowerCase().includes(query) ||
+    v.owner.name.toLowerCase().includes(query) ||
+    (v.description||"").toLowerCase().includes(query)
+  );
+
+  renderVideoGrid(result);
+}
+
+/* SUBIR VIDEOS */
+
+function openUpload() {
+  $("uploadArea").style.display="flex";
+  $("uploadForm").style.display="none";
+  $("videoFile").value="";
+  $("thumbnailFile").value="";
+  $("thumbnailPreview").style.display="none";
+  selectedFile=null;
+  selectedThumbnail="";
+  showModal("uploadModal");
+}
+
+function selectVideo(input) {
+  const file=input.files[0];
+  if(!file) return;
+
+  if(!file.type.startsWith("video/")) {
+    toast("Selecciona un archivo de video.");
+    return;
+  }
+
+  selectedFile=file;
+  $("uploadArea").style.display="none";
+  $("uploadForm").style.display="block";
+  $("videoTitle").value=file.name.replace(/\.[^.]+$/,"");
+
+  const temp=URL.createObjectURL(file);
+  const test=document.createElement("video");
+  test.preload="metadata";
+  test.src=temp;
+
+  test.onloadedmetadata=()=>{
+    $("videoDescription").placeholder="Describe tu video";
+    $("videoTitle").dataset.duration=formatTime(test.duration);
+    URL.revokeObjectURL(temp);
+  };
+}
+
+function selectThumbnail(input) {
+  const file=input.files[0];
+  if(!file) return;
+
+  if(!file.type.startsWith("image/")) {
+    toast("Selecciona una imagen.");
+    return;
+  }
+
+  const reader=new FileReader();
+  reader.onload=()=>{
+    selectedThumbnail=reader.result;
+    $("thumbnailPreview").src=selectedThumbnail;
+    $("thumbnailPreview").style.display="block";
+  };
+  reader.readAsDataURL(file);
+}
+
+async function publishVideo() {
+  if(!selectedFile) return toast("Selecciona un video.");
+  if(!$("videoTitle").value.trim()) return toast("Escribe un título.");
+
+  const id="video_"+Date.now();
+  const temp=URL.createObjectURL(selectedFile);
+
+  const duration=$("videoTitle").dataset.duration || "Video";
+
+  const video={
+    id,
+    title:$("videoTitle").value.trim(),
+    description:$("videoDescription").value.trim(),
+    category:$("videoCategory").value,
+    thumbnail:selectedThumbnail,
+    duration,
+    views:0,
+    likes:0,
+    owner:{...currentUser},
+    date:"ahora",
+    fileName:selectedFile.name
+  };
+
+  try {
+    await saveVideoBlob({
+      id,
+      blob:selectedFile
+    });
+
+    videos.unshift(video);
+    saveData();
+    closeModal("uploadModal");
+    selectedFile=null;
+    toast("¡Tu video fue publicado!");
+    navigate("inicio");
+  } catch(e) {
+    toast("No se pudo guardar el video. Comprueba el espacio disponible.");
+  }
+}
+
+/* REPRODUCTOR */
+
+async function openVideo(id) {
+  const video=videos.find(v=>v.id===id);
+  if(!video) return;
+
+  selectedVideo=video;
+  video.views++;
+  saveData();
+
+  $("categories").style.display="none";
+
+  let blob=null;
+  try {
+    blob=await getVideoBlob(id);
+  } catch(e) {}
+
+  const url=blob ? URL.createObjectURL(blob.blob) : "";
+
+  $("content").innerHTML=`
+    <div class="watch-layout">
+      <div>
+        <div class="player">
+          ${url
+            ? `<video controls autoplay src="${url}"></video>`
+            : `<div style="height:100%;display:grid;place-items:center;color:#aaa">No se encontró el archivo de video.</div>`
+          }
+        </div>
+
+        <div class="watch-title">${escapeHTML(video.title)}</div>
+
+        <div class="watch-actions">
+          <button class="action-button" onclick="likeVideo('${id}')">👍 Me gusta · ${formatNumber(video.likes)}</button>
+          <button class="action-button" onclick="subscribe('${escapeHTML(video.owner.id)}')">Suscribirse</button>
+          <button class="action-button" onclick="shareVideo('${id}')">↗ Compartir</button>
+        </div>
+
+        <div class="description-box">
+          <b>${formatNumber(video.views)} visualizaciones</b><br><br>
+          ${escapeHTML(video.description)}
+        </div>
+      </div>
+
+      <div>
+        <h3>Más videos</h3>
+        <div id="related"></div>
+      </div>
+    </div>`;
+
+  const related=videos.filter(v=>v.id!==id).slice(0,6);
+  const relatedContainer=$("related");
+
+  related.forEach(v=>{
+    const item=document.createElement("div");
+    item.style.cssText="display:flex;gap:10px;margin-bottom:15px;cursor:pointer";
+    item.innerHTML=`
+      <div style="width:135px;flex-shrink:0;aspect-ratio:16/9;background:#333;border-radius:8px;overflow:hidden">
+        ${v.thumbnail?`<img src="${v.thumbnail}" style="width:100%;height:100%;object-fit:cover">`:""}
+      </div>
+      <div style="font-size:13px;font-weight:bold">${escapeHTML(v.title)}<br>
+      <span style="color:#aaa;font-weight:normal">${escapeHTML(v.owner.name)}</span></div>`;
+    item.onclick=()=>openVideo(v.id);
+    relatedContainer.appendChild(item);
+  });
+
+  window.scrollTo(0,0);
+}
+
+function likeVideo(id) {
+  const video=videos.find(v=>v.id===id);
+  if(!video) return;
+  video.likes++;
+  saveData();
+  openVideo(id);
+}
+
+function shareVideo(id) {
+  const url=location.href.split("#")[0]+"#video="+encodeURIComponent(id);
+  navigator.clipboard?.writeText(url);
+  toast("Enlace copiado.");
+}
+
+/* SUSCRIPCIONES */
+
+function subscribe(id) {
+  if(id==="owner") return toast("Este es tu propio canal.");
+  if(subscriptions.includes(id)) {
+    subscriptions=subscriptions.filter(x=>x!==id);
+    toast("Dejaste de suscribirte.");
+  } else {
+    subscriptions.push(id);
+    toast("¡Te has suscrito!");
+  }
+  saveData();
+  updateSubscriptions();
+}
+
+function updateSubscriptions() {
+  const container=$("subscriptionList");
+  const owners=[];
+
+  videos.forEach(v=>{
+    if(subscriptions.includes(v.owner.id) &&
+       !owners.some(o=>o.id===v.owner.id)) owners.push(v.owner);
+  });
+
+  if(!owners.length) {
+    container.innerHTML='<div class="sidebar-info">Todavía no tienes suscripciones.</div>';
+    return;
+  }
+
+  container.innerHTML="";
+  owners.forEach(owner=>{
+    const button=document.createElement("button");
+    button.className="nav-item";
+    button.innerHTML=`<span class="channel-avatar">${avatarHTML(owner)}</span><span>${escapeHTML(owner.name)}</span>`;
+    button.onclick=()=>openProfile(owner.id);
+    container.appendChild(button);
+  });
+}
+
+function renderSubscriptions() {
+  $("categories").style.display="none";
+  const list=videos.filter(v=>subscriptions.includes(v.owner.id));
+  renderVideoGrid(list);
+}
+
+/* SHORTS Y DIRECTOS */
+
+function renderShorts() {
+  $("categories").style.display="none";
+  const list=videos.filter(v=>v.duration!=="Video" && parseFloat(v.duration)<1);
+  renderVideoGrid(list);
+}
+
+function renderDirects() {
+  $("categories").style.display="none";
+  $("content").innerHTML=`
+    <div class="empty">
+      <strong>Directos</strong>
+      Todavía no hay transmisiones en vivo.
+    </div>`;
+}
+
+/* PERFIL */
+
+function openMyProfile() {
+  openProfile("owner");
+}
+
+function openProfile(id) {
+  const owner=id==="owner"
+    ? currentUser
+    : videos.find(v=>v.owner.id===id)?.owner;
+
+  if(!owner) return toast("No se encontró el canal.");
+
+  $("categories").style.display="none";
+
+  const channelVideos=videos.filter(v=>v.owner.id===id);
+
+  $("content").innerHTML=`
+    <div>
+      <img class="profile-banner" src="${owner.banner||""}" onerror="this.style.background='#242424';this.removeAttribute('src')">
+
+      <div class="profile-head">
+        <div class="profile-avatar">${avatarHTML(owner)}</div>
+
+        <div class="profile-info">
+          <div class="profile-name">
+            ${escapeHTML(owner.name)} ${verifiedBadge(owner)}
+          </div>
+          <div style="color:#aaa;font-size:13px">
+            ${escapeHTML(owner.name)} · ${formatNumber(owner.subscribers||0)} suscriptores
+          </div>
+          <div class="profile-description">${escapeHTML(owner.description||"")}</div>
+        </div>
+
+        <div class="profile-actions">
+          ${id==="owner"
+            ? `<button class="dark-button" onclick="editProfile()">Editar perfil</button>`
+            : `<button class="white-button" onclick="subscribe('${escapeHTML(id)}')">Suscribirse</button>`
+          }
+        </div>
+      </div>
+
+      <div class="profile-tabs">
+        <span>Videos</span>
+        <span>Información</span>
+      </div>
+
+      <h3>Videos del canal</h3>
+      <div id="profileVideos"></div>
+    </div>`;
+
+  renderVideoGridInto("profileVideos",channelVideos);
+  window.scrollTo(0,0);
+}
+
+function renderVideoGridInto(id,list) {
+  const container=$(id);
+  if(!container) return;
+
+  if(!list.length) {
+    container.innerHTML='<div class="empty"><strong>No hay videos todavía</strong>Este canal aún no publicó videos.</div>';
+    return;
+  }
+
+  const grid=document.createElement("div");
+  grid.className="video-grid";
+
+  list.forEach(v=>{
+    const card=document.createElement("div");
+    card.className="video-card";
+    card.innerHTML=`
+      <div class="thumbnail">
+        ${v.thumbnail?`<img src="${v.thumbnail}">`:""}
+        <span class="duration">${escapeHTML(v.duration)}</span>
+      </div>
+      <div class="video-title">${escapeHTML(v.title)}</div>
+      <div class="video-meta">${formatNumber(v.views)} visualizaciones</div>`;
+    card.onclick=()=>openVideo(v.id);
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+}
+
+function editProfile() {
+  $("editName").value=currentUser.name;
+  $("editDescription").value=currentUser.description;
+  $("editAvatar").value="";
+  $("editBanner").value="";
+  showModal("profileModal");
+}
+
+function readImage(file) {
+  return new Promise((resolve,reject)=>{
+    if(!file) return resolve("");
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveProfile() {
+  const name=$("editName").value.trim();
+  if(!name) return toast("Escribe un nombre.");
+
+  currentUser.name=name;
+  currentUser.description=$("editDescription").value;
+
+  const avatar=await readImage($("editAvatar").files[0]);
+  const banner=await readImage($("editBanner").files[0]);
+
+  if(avatar) currentUser.avatar=avatar;
+  if(banner) currentUser.banner=banner;
+
+  videos.forEach(v=>{
+    if(v.owner.id==="owner") v.owner={...currentUser};
+  });
+
+  saveData();
+  updateTopAvatar();
+  closeModal("profileModal");
+  openMyProfile();
+  toast("Perfil actualizado.");
+}
+
+function updateTopAvatar() {
+  $("topAvatar").innerHTML=avatarHTML(currentUser);
+}
+
+/* ESTUDIO */
+
+function renderStudio() {
+  $("categories").style.display="none";
+  const mine=videos.filter(v=>v.owner.id==="owner");
+
+  $("content").innerHTML=`
+    <h2>Estudio de BlackTube</h2>
+    <p style="color:#aaa">Administra tus publicaciones y tu canal.</p>
+    <div class="description-box">
+      <h3>Estadísticas del canal</h3>
+      <p>Suscriptores: ${formatNumber(currentUser.subscribers)}</p>
+      <p>Videos publicados: ${mine.length}</p>
+      <p>Visualizaciones: ${formatNumber(mine.reduce((a,v)=>a+v.views,0))}</p>
+    </div>
+    <button class="white-button" style="margin-top:20px" onclick="openUpload()">＋ Subir video</button>
+    <h3 style="margin-top:30px">Tus videos</h3>
+    <div id="myVideos"></div>`;
+
+  renderVideoGridInto("myVideos",mine);
+}
+
+/* ADMINISTRACIÓN */
+
+function openAdmin() {
+  $("adminPassword").value="";
+  $("adminLogin").style.display=adminLogged?"none":"block";
+  $("adminPanel").style.display=adminLogged?"block":"none";
+  showModal("adminModal");
+  if(adminLogged) renderAdmin();
+}
+
+function loginAdmin() {
+  if($("adminPassword").value!==ADMIN_PASSWORD) {
+    toast("Contraseña incorrecta.");
+    return;
+  }
+
+  adminLogged=true;
+  $("adminLogin").style.display="none";
+  $("adminPanel").style.display="block";
+  renderAdmin();
+  toast("Bienvenido al panel de administración.");
+}
+
+function logoutAdmin() {
+  adminLogged=false;
+  closeModal("adminModal");
+  toast("Sesión de administrador cerrada.");
+}
+
+function renderAdmin() {
+  if(!adminLogged) return;
+
+  $("adminStats").innerHTML=`
+    <div class="description-box">
+      Videos: ${videos.length}<br>
+      Visualizaciones: ${formatNumber(videos.reduce((a,v)=>a+v.views,0))}<br>
+      Me gusta: ${formatNumber(videos.reduce((a,v)=>a+v.likes,0))}
+    </div>`;
+
+  $("adminVideos").innerHTML="";
+
+  videos.forEach(v=>{
+    const row=document.createElement("div");
+    row.className="admin-row";
+    row.innerHTML=`
+      <div style="flex:1;min-width:0">
+        <b>${escapeHTML(v.title)}</b><br>
+        <small style="color:#aaa">${escapeHTML(v.owner.name)}</small>
+      </div>
+      <div>
+        <input type="number" min="0" value="${v.views}" title="Visualizaciones" data-view="${v.id}">
+        <input type="number" min="0" value="${v.likes}" title="Me gusta" data-like="${v.id}">
+        <button class="dark-button" data-delete="${v.id}">Eliminar</button>
+      </div>`;
+    $("adminVideos").appendChild(row);
+  });
+
+  $("adminUsers").innerHTML=`
+    <div class="admin-row">
+      <b>${escapeHTML(currentUser.name)}</b>
+      <button class="dark-button" onclick="toggleVerification()"> 
+        ${currentUser.verified?"Quitar verificado":"Dar verificado"}
+      </button>
+    </div>
+    <div class="admin-row">
+      <label>Suscriptores del canal</label>
+      <input id="adminSubs" type="number" min="0" value="${currentUser.subscribers||0}">
+    </div>
+    <button class="primary-button" onclick="saveAdminChanges()">Guardar cambios</button>`;
+
+  $("adminVideos").querySelectorAll("[data-view]").forEach(input=>{
+    input.onchange=()=>{
+      const v=videos.find(x=>x.id===input.dataset.view);
+      if(v) {v.views=Math.max(0,Number(input.value)||0);saveData();}
+    };
+  });
+
+  $("adminVideos").querySelectorAll("[data-like]").forEach(input=>{
+    input.onchange=()=>{
+      const v=videos.find(x=>x.id===input.dataset.like);
+      if(v) {v.likes=Math.max(0,Number(input.value)||0);saveData();}
+    };
+  });
+
+  $("adminVideos").querySelectorAll("[data-delete]").forEach(button=>{
+    button.onclick=async()=>{
+      const id=button.dataset.delete;
+      if(!confirm("¿Eliminar este video?")) return;
+      videos=videos.filter(v=>v.id!==id);
+      await deleteVideoBlob(id);
+      saveData();
+      renderAdmin();
+      toast("Video eliminado.");
+    };
+  });
+}
+
+function toggleVerification() {
+  if(!adminLogged) return;
+  currentUser.verified=!currentUser.verified;
+  videos.forEach(v=>{
+    if(v.owner.id==="owner") v.owner={...currentUser};
+  });
+  saveData();
+  renderAdmin();
+  toast("Verificación actualizada.");
+}
+
+function saveAdminChanges() {
+  if(!adminLogged) return;
+
+  currentUser.subscribers=Math.max(0,Number($("adminSubs").value)||0);
+  saveData();
+  renderAdmin();
+  toast("Cambios guardados.");
+}
+
+/* INICIALIZAR */
+
+async function init() {
+  try {
+    await openDatabase();
+  } catch(e) {
+    console.error("No se pudo iniciar la base de datos",e);
+  }
+
+  loadData();
+  updateTopAvatar();
+  updateSubscriptions();
+  renderHome();
+
+  if(location.hash.startsWith("#video=")) {
+    const id=decodeURIComponent(location.hash.slice(7));
+    if(videos.some(v=>v.id===id)) openVideo(id);
+  }
+}
+
+init();
+
+/* ARRASTRAR Y SOLTAR VIDEOS */
+
+$("uploadArea").addEventListener("dragover",e=>{
+  e.preventDefault();
+  $("uploadArea").style.borderColor="white";
+});
+
+$("uploadArea").addEventListener("dragleave",()=>{
+  $("uploadArea").style.borderColor="#444";
+});
+
+$("uploadArea").addEventListener("drop",e=>{
+  e.preventDefault();
+  const file=e.dataTransfer.files[0];
+  if(!file || !file.type.startsWith("video/")) {
+    toast("Arrastra un archivo de video.");
+    return;
+  }
+
+  const input=$("videoFile");
+  const transfer=new DataTransfer();
+  transfer.items.add(file);
+  input.files=transfer.files;
+  selectVideo(input);
+});
+</script>
+
+</body>
+</html>
